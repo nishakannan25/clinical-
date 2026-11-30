@@ -9,3 +9,8 @@ venv/
 .env
 .vscode/
 .idea/
+
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

@@ -4,3 +4,4 @@ scikit-learn
 werkzeug
 reportlab
 gunicorn
+psycopg[binary]>=3.2,<4

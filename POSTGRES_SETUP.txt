@@ -1,0 +1,8 @@
+PostgreSQL setup
+1. Set DATABASE_URL in Render to the internal PostgreSQL URL.
+2. Add SECRET_KEY in Render Environment and use Generate to create a random secret.
+3. Push updated files to GitHub and redeploy. Tables and sample doctors are created at startup.
+4. Connect pgAdmin using external hostname, port, database, username and password; SSL mode Require.
+5. Test registration, login, prediction, appointment and PDF with dummy data.
+Existing SQLite records are not migrated. Keep the original database privately if needed. Remove the tracked healthcare.db from GitHub; deletion in a new commit does not remove prior history. Rotate exposed secrets and address any sensitive data in repository history.
+Local execution requires DATABASE_URL and SECRET_KEY environment variables.
