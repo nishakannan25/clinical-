@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1 data-i18n="appointmentSuccess">✅ Appointment Booked Successfully</h1>
+
+        {% if appointment %}
+        <div class="grid">
+            <div class="stat"><b>Patient</b><p>{{ appointment.patient_name }}</p></div>
+            <div class="stat"><b>Age</b><p>{{ appointment.patient_age or '-' }}</p></div>
+            <div class="stat"><b>Disease</b><p>{{ appointment.disease }}</p></div>
+            <div class="stat"><b>Hospital</b><p>{{ appointment.hospital }}</p></div>
+            <div class="stat"><b>Doctor</b><p>{{ appointment.doctor_name }}</p></div>
+            <div class="stat"><b>Specialist</b><p>{{ appointment.specialization }}</p></div>
+            <div class="stat"><b>Date</b><p>{{ appointment.date }}</p></div>
+            <div class="stat"><b>Time</b><p>{{ appointment.time }}</p></div>
+        </div>
+
+        <div class="btn-row">
+            <a class="btn" href="{{ url_for('download_appointment', appointment_id=appointment.id) }}">Download Appointment PDF</a>
+            <a class="btn green" href="{{ url_for('patient_appointments') }}">View My Appointments</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+window.addEventListener("load",()=>speakPage("Appointment booked successfully."));
+</script>
+{% endblock %}

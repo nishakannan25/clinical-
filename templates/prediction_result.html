@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container">
+    <div class="card">
+        <h1>Prediction Result</h1>
+
+        <div class="grid">
+            {% for name, score in model_scores.items() %}
+            <div class="stat">
+                <b>{{ name }}</b>
+                <div class="num">{{ score }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2>Best Model: {{ prediction.best_model }}</h2>
+        <h2>Predicted Disease: {{ prediction.disease }}</h2>
+        <h2>Prediction Confidence: {{ prediction.confidence }}%</h2>
+
+        <div class="grid">
+            <div class="chart-card">
+                <h3>Top Disease Confidence Bar Chart</h3>
+                <canvas id="confidenceBar"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Prediction Confidence Doughnut Chart</h3>
+                <canvas id="confidenceDoughnut"></canvas>
+            </div>
+        </div>
+
+        <div class="privacy">Why this disease is detected:</div>
+        <p>{{ prediction.reason }}</p>
+
+        <h3>Recommendations to Prevent / Control</h3>
+        <p>{{ prediction.recommendation }}</p>
+
+        <a class="btn pink" target="_blank" href="{{ url_for('graph_analysis', prediction_id=prediction.id) }}" data-i18n="graphAnalysis">Open Graph Analysis</a><a class="btn green" href="{{ url_for('appointment') }}" data-i18n="bookAppointment">Book Appointment</a>
+    </div>
+</div>
+
+<script>
+const confidenceData = {{ confidence_data|tojson }};
+const labels = confidenceData.map(x => x.disease);
+const values = confidenceData.map(x => x.confidence);
+
+new Chart(document.getElementById("confidenceBar"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Confidence %",
+            data: values
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, max: 100 }
+        }
+    }
+});
+
+const topConfidence = {{ prediction.confidence }};
+new Chart(document.getElementById("confidenceDoughnut"), {
+    type: "doughnut",
+    data: {
+        labels: ["Confidence", "Uncertainty"],
+        datasets: [{
+            data: [topConfidence, 100 - topConfidence]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+window.addEventListener("load",()=>speakPage("Prediction result page. Prediction confidence is {{ prediction.confidence }} percent."));
+</script>
+{% endblock %}

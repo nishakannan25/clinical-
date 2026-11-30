@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1 data-i18n="bookAppointment">Book Appointment</h1>
+
+        {% if prediction %}
+        <div class="privacy">
+            Latest Prediction: <b>{{ prediction.disease }}</b> | Symptoms: {{ prediction.symptoms }}
+        </div>
+        {% endif %}
+
+        <form method="POST" id="appointmentForm">
+            <label data-i18n="selectHospital">Select Hospital</label>
+            <select id="hospitalSelect" class="input">
+                <option value="">-- Select Hospital --</option>
+                {% for h in hospitals %}
+                <option value="{{ h }}">{{ h }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="hidden" name="doctor_id" id="doctorId" required>
+
+            <div class="doctor-grid" id="doctorGrid"></div>
+
+            <label data-i18n="appointmentDate">Appointment Date</label>
+            <input class="input" type="date" name="date" required>
+
+            <label data-i18n="appointmentTime">Appointment Time</label>
+            <input class="input" type="time" name="time" required>
+
+            <button class="btn green" type="submit">Book Selected Doctor</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const doctors = {{ doctors|tojson }};
+const grid = document.getElementById("doctorGrid");
+const hospitalSelect = document.getElementById("hospitalSelect");
+const doctorId = document.getElementById("doctorId");
+
+function renderDoctors(){
+    const hospital = hospitalSelect.value;
+    grid.innerHTML = "";
+    doctorId.value = "";
+
+    doctors.filter(d => d.hospital === hospital).forEach(d=>{
+        const card = document.createElement("div");
+        card.className = "doctor-card";
+        card.innerHTML = `
+            <div class="avatar">${d.avatar || "👨‍⚕️"}</div>
+            <h3>${d.name}</h3>
+            <p>${d.specialization}</p>
+            <span class="badge">${d.hospital}</span>
+            <div class="stars">★★★★★</div>
+            <button type="button" class="btn">Select Doctor</button>
+        `;
+
+        card.onclick = ()=>{
+            document.querySelectorAll(".doctor-card").forEach(x=>x.classList.remove("selected"));
+            card.classList.add("selected");
+            doctorId.value = d.id;
+            speakPage("Selected doctor " + d.name + ", " + d.specialization);
+        };
+
+        grid.appendChild(card);
+    });
+}
+
+hospitalSelect.addEventListener("change", ()=>{
+    renderDoctors();
+    speakPage("Hospital selected " + hospitalSelect.value);
+});
+
+document.getElementById("appointmentForm").addEventListener("submit", function(e){
+    if(!doctorId.value){
+        e.preventDefault();
+        alert("Please select a doctor card before booking.");
+    }
+});
+
+window.addEventListener("load",()=>speakPage("Appointment booking page. Select hospital, doctor, date and time."));
+</script>
+{% endblock %}

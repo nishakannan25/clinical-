@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card form-card">
+        <h1 data-i18n="registerTitle">Patient Register</h1>
+        <form method="POST">
+            <label data-i18n="patientName">Patient Name</label>
+            <input class="input" name="name" required placeholder="Enter patient name">
+
+            <label data-i18n="email">Email</label>
+            <input class="input" type="email" name="email" required placeholder="patient@email.com">
+
+            <label data-i18n="password">Password</label>
+            <input class="input" id="password" type="password" name="password" onkeyup="checkStrength()" required placeholder="Create password">
+
+            <h3 id="strength"></h3>
+
+            <button class="btn" type="submit">Register</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function checkStrength(){
+    const p = document.getElementById("password").value;
+    const out = document.getElementById("strength");
+    let score = 0;
+    if(p.length >= 6) score++;
+    if(/[A-Z]/.test(p)) score++;
+    if(/[0-9]/.test(p)) score++;
+    if(/[^A-Za-z0-9]/.test(p)) score++;
+
+    if(p.length === 0){
+        out.innerHTML = "";
+    } else if(score <= 1){
+        out.innerHTML = "Weak Password";
+        out.style.color = "#dc2626";
+    } else if(score <= 3){
+        out.innerHTML = "Moderate Password";
+        out.style.color = "#f97316";
+    } else {
+        out.innerHTML = "Strong Password";
+        out.style.color = "#16a34a";
+    }
+}
+</script>
+
+<script>window.addEventListener("load",()=>speakPage("Patient registration page"));</script>
+{% endblock %}

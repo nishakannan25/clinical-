@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card form-card">
+        <h1 data-i18n="loginTitle">Patient Login</h1>
+        <form method="POST">
+<label data-i18n="patientName">Patient Name</label><input class="input" name="name" required placeholder="Enter registered patient name">
+            <label data-i18n="email">Email</label>
+            <input class="input" type="email" name="email" required placeholder="patient@email.com">
+
+            <label data-i18n="password">Password</label>
+            <input class="input" type="password" name="password" required placeholder="Password">
+
+            <button class="btn green" type="submit">Login</button>
+        </form>
+    </div>
+</div>
+<script>window.addEventListener("load",()=>speakPage("Patient login page"));</script>
+{% endblock %}

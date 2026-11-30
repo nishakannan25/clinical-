@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1 data-i18n="myAppointmentsTitle">My Appointments</h1>
+        <p>Whenever you login with the same patient account, your previous appointments will be visible here.</p>
+
+        {% if appointments %}
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Age</th>
+                    <th>Disease</th>
+                    <th>Hospital</th>
+                    <th>Doctor</th>
+                    <th>Specialist</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>PDF</th>
+                </tr>
+
+                {% for a in appointments %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td>{{ a.patient_name }}</td>
+                    <td>{{ a.patient_age or '-' }}</td>
+                    <td>{{ a.disease }}</td>
+                    <td>{{ a.hospital }}</td>
+                    <td>{{ a.doctor_name }}</td>
+                    <td>{{ a.specialization }}</td>
+                    <td>{{ a.date }}</td>
+                    <td>{{ a.time }}</td>
+                    <td>
+                        <a class="mini-btn" href="{{ url_for('download_appointment', appointment_id=a.id) }}">Download PDF</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+        <div class="stat">
+            <h3>No appointments yet.</h3>
+            <p>Book an appointment to view it here later.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+window.addEventListener("load",()=>speakPage("My appointments page."));
+</script>
+{% endblock %}

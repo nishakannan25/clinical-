@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1 data-i18n="clinicalTitle">Clinical Prediction</h1>
+        <form method="POST">
+            <label data-i18n="patientName">Patient Name</label>
+            <input class="input" name="name" value="{{ session.get('patient_name','') }}" required>
+
+            <label data-i18n="age">Age</label>
+            <input class="input" type="number" name="age" min="1" max="120" required>
+
+            <label data-i18n="typeSymptom">Type Symptom</label>
+            <input class="input" id="symptomInput" placeholder="Example: fever, cough, headache">
+
+            <div id="suggestions" class="suggestion-box" style="display:none;"></div>
+
+            <label data-i18n="selectedSymptoms">Selected Symptoms</label>
+            <div id="chips" class="chips"></div>
+
+            <input type="hidden" name="selected_symptoms" id="selectedSymptoms">
+
+            <button class="btn" type="submit">Train Models & Predict</button>
+        </form>
+    </div>
+</div>
+
+<script>
+let selected = [];
+const symptomInput = document.getElementById("symptomInput");
+const suggestions = document.getElementById("suggestions");
+const chips = document.getElementById("chips");
+const hidden = document.getElementById("selectedSymptoms");
+
+function renderChips(){
+    chips.innerHTML = "";
+    selected.forEach((s,i)=>{
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = s.replaceAll("_"," ") + " <span onclick='removeSymptom("+i+")'>×</span>";
+        chips.appendChild(chip);
+    });
+    hidden.value = selected.join(",");
+}
+
+function removeSymptom(i){
+    selected.splice(i,1);
+    renderChips();
+}
+
+function addSymptom(s){
+    if(!selected.includes(s)){
+        selected.push(s);
+        renderChips();
+    }
+    symptomInput.value = "";
+    suggestions.style.display = "none";
+    speakPage("Selected symptom " + s.replaceAll("_"," "));
+}
+
+symptomInput.addEventListener("keyup", async ()=>{
+    const q = symptomInput.value;
+    if(q.length < 1){
+        suggestions.style.display = "none";
+        return;
+    }
+
+    const res = await fetch("/api/symptoms?q=" + encodeURIComponent(q));
+    const data = await res.json();
+
+    suggestions.innerHTML = "";
+
+    if(data.length === 0){
+        suggestions.style.display = "none";
+        return;
+    }
+
+    data.forEach(s=>{
+        const item = document.createElement("div");
+        item.className = "suggestion-item";
+        item.innerText = s.replaceAll("_"," ");
+        item.onclick = ()=>addSymptom(s);
+        suggestions.appendChild(item);
+    });
+
+    suggestions.style.display = "block";
+});
+
+window.addEventListener("load",()=>speakPage("Clinical prediction page. Type symptoms and select from suggestions."));
+</script>
+{% endblock %}
